@@ -7,7 +7,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "indexar": "tsx src/scripts/indexar.ts",
+    "typecheck": "tsc --noEmit"
   },
   "repository": {
     "type": "git",
