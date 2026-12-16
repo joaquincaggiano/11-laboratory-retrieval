@@ -2,3 +2,6 @@
 node_modules
 .DS_Store
 indice.json
+.agents
+.claude
+skills-lock.json
