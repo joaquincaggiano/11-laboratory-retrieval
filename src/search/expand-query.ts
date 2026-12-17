@@ -23,7 +23,10 @@ export async function expandQuery(question: string, n = 3): Promise<string[]> {
     "Keep the user's language. Do not answer the question.",
   ].join(" ");
 
-  const { text } = await llm(system, question, { jsonSchema: QUERIES_SCHEMA });
+  const { text } = await llm(system, question, {
+    name: "expand",
+    jsonSchema: QUERIES_SCHEMA,
+  });
   const parsed = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "")) as {
     queries?: unknown;
   };

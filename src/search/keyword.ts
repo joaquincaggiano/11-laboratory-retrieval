@@ -1,4 +1,5 @@
-import { pool } from "./dense.js";
+import { pool, summarizeHits } from "./dense.js";
+import { phase } from "../tracing/tracer.js";
 import { Hit } from "../types/common.types.js";
 
 /**
@@ -6,10 +7,16 @@ import { Hit } from "../types/common.types.js";
  * plainto_tsquery une las palabras con AND y una pregunta larga casi nunca encuentra nada:
  * se cambia '&' por '|' para unirlas con OR.
  */
-export async function keywordSearch(
-  question: string,
-  k: number,
-): Promise<Hit[]> {
+export function keywordSearch(question: string, k: number): Promise<Hit[]> {
+  return phase(
+    "keyword search",
+    { question, k },
+    () => runKeywordSearch(question, k),
+    summarizeHits,
+  );
+}
+
+async function runKeywordSearch(question: string, k: number): Promise<Hit[]> {
   const { rows } = await pool.query(
     `WITH q AS (
        SELECT to_tsquery('spanish', replace(plainto_tsquery('spanish', $1)::text, '&', '|')) AS query

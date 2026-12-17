@@ -40,7 +40,10 @@ export async function judgeRewrite(
   ].join(" ");
   const user = `Question: ${question}\n\nRetrieved documents:\n${formatHits(hits)}`;
 
-  const { text } = await llm(system, user, { jsonSchema: VERDICT_SCHEMA });
+  const { text } = await llm(system, user, {
+    name: "judge",
+    jsonSchema: VERDICT_SCHEMA,
+  });
   // Algunos modelos envuelven el JSON en un bloque ```json: se quita antes de leerlo.
   return JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "")) as Verdict;
 }

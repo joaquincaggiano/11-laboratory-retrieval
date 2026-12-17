@@ -1,6 +1,6 @@
 import { denseSearch } from "./dense.js";
 import { keywordSearch } from "./keyword.js";
-import { rrf } from "./rrf.js";
+import { fuse } from "./rrf.js";
 import { Hit } from "../types/common.types.js";
 
 /** Cuántos candidatos pide cada buscador antes de fusionar (más que k, para que la fusión tenga de dónde elegir). */
@@ -18,5 +18,5 @@ export async function hybridSearch(
     denseSearch(question, CANDIDATES),
     keywordSearch(question, CANDIDATES),
   ]);
-  return rrf([dense, keyword]).slice(0, k);
+  return fuse([dense, keyword]).slice(0, k);
 }

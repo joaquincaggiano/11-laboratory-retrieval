@@ -1,10 +1,12 @@
+import { randomUUID } from "node:crypto";
 import { llm } from "../llm/llm.js";
-import { denseSearch } from "../search/dense.js";
+import { denseSearch, pool } from "../search/dense.js";
 import { expandQuery } from "../search/expand-query.js";
 import { hybridSearch } from "../search/hybrid.js";
 import { judgeRewrite } from "../search/judge-rewrite.js";
 import { rewriteQuery } from "../search/rewrite-query.js";
-import { rrf } from "../search/rrf.js";
+import { fuse } from "../search/rrf.js";
+import { phase, withTrace } from "../tracing/tracer.js";
 import { Hit } from "../types/common.types.js";
 
 export type Mode = "dense" | "rewrite" | "multiquery" | "hybrid";
@@ -31,7 +33,7 @@ async function retrieve(question: string, mode: Mode): Promise<Hit[]> {
       const lists = await Promise.all(
         queries.map((q) => denseSearch(q, K_PER_QUERY)),
       );
-      return rrf(lists);
+      return fuse(lists);
     }
 
     case "hybrid":
@@ -51,15 +53,62 @@ async function generate(question: string, hits: Hit[]): Promise<string> {
     "Answer in the customer's language, concisely.",
   ].join(" ");
   const user = `Context:\n${formatContext(hits)}\n\nQuestion: ${question}`;
-  const { text } = await llm(system, user);
+  const { text } = await llm(system, user, { name: "generate" });
   return text.trim();
 }
 
+/** Fase "documentos indexados": cuántos chunks hay en el índice al ejecutar. */
+function countIndexed(): Promise<number> {
+  return phase(
+    "indexed documents",
+    {},
+    async () => {
+      const { rows } = await pool.query("SELECT count(*) FROM chunks");
+      return Number(rows[0].count);
+    },
+    (count) => ({ documents: count }),
+  );
+}
+
+export type Answer = {
+  answer: string;
+  hits: Hit[];
+  /** Tokens totales de la ejecución (juez, reescritura/variantes, embeddings y generación). */
+  tokens: number;
+  latencyMs: number;
+  sessionId: string;
+  traceId: string;
+};
+
+/**
+ * Busca con el modo elegido, se queda con el top-3 y responde solo con ese contexto.
+ * Cada ejecución abre una traza en Langfuse con su session_id (por defecto, uno nuevo).
+ */
 export async function answerQuestion(
   question: string,
   mode: Mode,
-): Promise<{ answer: string; hits: Hit[] }> {
-  const hits = (await retrieve(question, mode)).slice(0, TOP_K);
-  const answer = await generate(question, hits);
-  return { answer, hits };
+  sessionId: string = randomUUID(),
+): Promise<Answer> {
+  const startMs = Date.now();
+  const { result, tokens, traceId } = await withTrace(
+    {
+      name: `answer:${mode}`,
+      sessionId,
+      input: { question, mode },
+      summarize: (r) => ({ answer: r.answer, hits: r.hits.map((h) => h.id) }),
+    },
+    async () => {
+      await countIndexed();
+      const hits = (await retrieve(question, mode)).slice(0, TOP_K);
+      const answer = await generate(question, hits);
+      return { answer, hits };
+    },
+  );
+  return {
+    ...result,
+    tokens,
+    latencyMs: Date.now() - startMs,
+    sessionId,
+    traceId,
+  };
 }

@@ -1,3 +1,4 @@
+import { record } from "../tracing/tracer.js";
 import { Hit } from "../types/common.types.js";
 
 export const RRF_K = 60;
@@ -21,4 +22,17 @@ export function rrf(lists: Hit[][], k = RRF_K): Hit[] {
     });
   }
   return [...fused.values()].sort((a, b) => b.score - a.score);
+}
+
+/** rrf + registro de la fase de fusión en la traza (input: ids de cada lista; output: ids y score RRF). */
+export function fuse(lists: Hit[][]): Hit[] {
+  const startMs = Date.now();
+  const fused = rrf(lists);
+  record({
+    name: "fuse (RRF)",
+    input: { k: RRF_K, lists: lists.map((l) => l.map((h) => h.id)) },
+    output: fused.map((h) => ({ id: h.id, rrf: Number(h.score.toFixed(5)) })),
+    startMs,
+  });
+  return fused;
 }

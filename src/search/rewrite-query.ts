@@ -12,6 +12,6 @@ export async function rewriteQuery(question: string): Promise<string> {
   ].join(" ");
   const user = `Question: ${question}`;
 
-  const { text } = await llm(system, user);
+  const { text } = await llm(system, user, { name: "rewrite" });
   return text.trim();
 }
