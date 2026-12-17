@@ -16,4 +16,10 @@ CREATE TABLE IF NOT EXISTS chunks (
 CREATE INDEX IF NOT EXISTS chunks_embedding_idx
   ON chunks USING hnsw (embedding vector_cosine_ops);
 
--- TODO (punto 4 del enunciado): columna generada tsv + índice GIN para keywordSearch.
+-- Búsqueda por palabras clave: columna generada tsv + índice GIN.
+-- to_tsvector('spanish', ...) pasa a minúsculas, quita signos y reduce cada palabra a su raíz.
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS tsv tsvector
+  GENERATED ALWAYS AS (to_tsvector('spanish', title || ' ' || text)) STORED;
+
+CREATE INDEX IF NOT EXISTS chunks_tsv_idx
+  ON chunks USING gin (tsv);
