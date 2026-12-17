@@ -150,4 +150,40 @@ export const CORPUS: Doc[] = [
     date: "2025-01-05",
     text: "Vitalcore Nutrición Deportiva, como responsable del tratamiento, trata los datos personales facilitados con la finalidad de gestionar pedidos, facturación y atención al cliente. El interesado podrá ejercer sus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a hola@vitalcore.example. Los datos se conservan mientras dure la relación comercial y durante los plazos legales aplicables.",
   },
+  {
+    id: "doc-25",
+    title: "Ficha de producto SKU-WHY-ISO2K: IronWhey Isolate 2 kg chocolate",
+    date: "2026-01-12",
+    text: "Código SKU-WHY-ISO2K. IronWhey Isolate, proteína de suero aislada, bote de 2 kg, sabor chocolate. Precio: 52,90 EUR (IVA incluido). Stock: 31 unidades. Disponible para envío inmediato.",
+  },
+  {
+    id: "doc-26",
+    title: "Ficha de producto SKU-WHY-ISO2V: IronWhey Isolate 2 kg vainilla",
+    date: "2026-01-12",
+    text: "Código SKU-WHY-ISO2V. IronWhey Isolate, proteína de suero aislada, bote de 2 kg, sabor vainilla. Precio: 52,90 EUR (IVA incluido). Stock: 12 unidades. Disponible para envío inmediato.",
+  },
+  {
+    id: "doc-27",
+    title: "Ficha de producto SKU-WHY-ISO1F: IronWhey Isolate 1 kg fresa",
+    date: "2026-01-12",
+    text: "Código SKU-WHY-ISO1F. IronWhey Isolate, proteína de suero aislada, bote de 1 kg, sabor fresa. Precio: 29,90 EUR (IVA incluido). Stock: 76 unidades. Disponible para envío inmediato.",
+  },
+  {
+    id: "doc-28",
+    title: "Ficha de producto SKU-CRE-KM1K: Kreator Mono 1 kg",
+    date: "2026-01-12",
+    text: "Código SKU-CRE-KM1K. Kreator Mono, creatina monohidrato, bote de 1 kg sin sabor. Precio: 34,90 EUR (IVA incluido). Stock: 19 unidades. Disponible para envío inmediato.",
+  },
+  {
+    id: "doc-29",
+    title: "Ficha de producto SKU-VEG-VP900V: VeganPower 900 g vainilla",
+    date: "2026-01-12",
+    text: "Código SKU-VEG-VP900V. VeganPower, proteína vegetal de guisante y arroz, bote de 900 g, sabor vainilla. Precio: 27,50 EUR (IVA incluido). Stock: 0 unidades. Agotado; reposición prevista en 2 semanas.",
+  },
+  {
+    id: "doc-30",
+    title: "Ficha de producto SKU-VEG-VP2K: VeganPower 2 kg cacao",
+    date: "2026-01-12",
+    text: "Código SKU-VEG-VP2K. VeganPower, proteína vegetal de guisante y arroz, bote de 2 kg, sabor cacao. Precio: 54,90 EUR (IVA incluido). Stock: 8 unidades. Disponible para envío inmediato.",
+  },
 ];

@@ -8,7 +8,9 @@
   },
   "scripts": {
     "indexar": "tsx src/scripts/indexar.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "evaluar": "tsx src/scripts/evaluar.ts",
+    "preguntar": "tsx src/scripts/preguntar.ts"
   },
   "repository": {
     "type": "git",
